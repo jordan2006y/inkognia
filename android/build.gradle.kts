@@ -22,3 +22,15 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+subprojects {
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java).configureEach {
+        val kotlinTaskName = name
+        compilerOptions.jvmTarget.set(project.provider {
+            val javaTaskName = kotlinTaskName.replace("Kotlin", "JavaWithJavac")
+            val javaTask = project.tasks.findByName(javaTaskName) as? org.gradle.api.tasks.compile.JavaCompile
+            val rawTarget = javaTask?.targetCompatibility ?: "17"
+            val normalized = if (rawTarget == "8") "1.8" else rawTarget
+            org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(normalized)
+        })
+    }
+}
